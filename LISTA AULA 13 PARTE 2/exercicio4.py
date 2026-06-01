@@ -29,6 +29,7 @@ if consumo_energia > 0:
     else:
         valor_kwh = KWH_ACIMA_200
     conta_energia = valor_kwh*consumo_energia
-    print(f"Valor do kWh: R${valor_kwh:.2f} \nValor total: R${conta_energia:.2f}")
+    print(f"Valor do kWh: R${valor_kwh:.2f}"
+          f"\nValor total: R${conta_energia:.2f}")
 else:
     print("Valor inválido.")
