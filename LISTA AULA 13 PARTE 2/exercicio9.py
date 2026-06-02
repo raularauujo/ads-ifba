@@ -31,7 +31,9 @@ if valor_carro > 0 and salario_comprador > 0:
     parcela = valor_carro/PARCELA
     salario_limite = parcela/salario_comprador
     if salario_limite <= LIMITE:
-        print(f"\nValor da parcela: {parcela:.2f} \nPercentual do salário reservado: {salario_limite*100:.2f}% \nFinanciamento Aprovado.")
+        print(f'\nValor da parcela: {parcela:.2f}\n'
+          f'Percentual do salário reservado: {salario_limite*100:.2f}%'
+          f'\nFinanciamento Aprovado.')
     else:
         print("\nFinanciamento Negado.")
 else:

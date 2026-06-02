@@ -45,8 +45,8 @@ print("VENÇA O COMPUTADOR!"
       "3) TESOURA\n")
 while rodada < 5:
     jogador = int(input("Entrada: "))
-    rodada += 1
     if 0 < jogador < 4:
+        rodada += 1
         if jogador == 1:
             jogador = PEDRA
         elif jogador == 2:
@@ -75,11 +75,10 @@ while rodada < 5:
             print("Ponto do computador!")
             ponto_computador += 1    
     else:
-        print("\nEntrada Inválida. Ponto do computador\n")
-        ponto_computador += 1
+        print("\nEntrada Inválida. Tente novamente\n")
     print("="*30)
 print(
-      f"\nPontos do jogador:{ponto_jogador}\n"
+      f"Pontos do jogador:{ponto_jogador}\n"
       f"Pontos do computador: {ponto_computador}\n"
       f"Empates: {empate}"
       )
