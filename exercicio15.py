@@ -15,3 +15,9 @@ while True:
         for i in range(lado_quadrado):
             print('*')
         print('*'*lado_quadrado)
+
+#Código não finalizado
+#Código não finalizado
+#Código não finalizado
+#Código não finalizado
+#Código não finalizado
