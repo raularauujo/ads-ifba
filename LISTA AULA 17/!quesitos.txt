@@ -1,0 +1,11 @@
+Quesito 1: trabalhar o acesso e manipulação dos valores
+armazenados na lista, levando em consideração APENAS as
+características dos próprios valores armazenados (Exemplo, se o
+valor da célula é: par, ou ímpar, ou primo, ou negativo, ou positivo,
+ou múltiplo de x, etc). #A PARTIR DA QUESTÃO 1
+
+Quesito 2: Manipulação dos valores armazenados no vetor levando
+em consideração APENAS as características do índice que te
+permite acesso aos valores exemplo: se índice é par (i%2==0), se
+índice é ímpar (i%2!=0) em qual posição ocorre o maior elemento,
+etc.  #A PARTIR DA QUESTÃO 8

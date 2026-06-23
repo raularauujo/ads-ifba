@@ -8,6 +8,4 @@ produto = 1
 for i in range(1, 16):
     if i % 2 != 0:
         produto *= i
-print(
-    f'Produto dos número ímpares de 1 a 15 é: {produto}'
-    )
+print(f'Produto dos número ímpares de 1 a 15 é: {produto}')

@@ -15,6 +15,4 @@ while continuar == 's':
           f'Cubo do número: {cubo}'
           )
     continuar = input("\nDeseja continuar o programa? (s/n): ").lower()
-print(
-    'Programa Encerrado!'
-)
+print('Programa Encerrado!')

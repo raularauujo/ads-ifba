@@ -16,6 +16,4 @@ while continuar == 's':
     a = b * h / 2
     print(f'\nÁrea do triângulo: {a}')
     continuar = input('\nDeseja calcular a área de outro triângulo? (s/n): ')
-print(
-      'Programa encerrado!'
-      )
+print('Programa encerrado!')

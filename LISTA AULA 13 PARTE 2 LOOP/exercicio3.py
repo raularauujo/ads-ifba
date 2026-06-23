@@ -64,4 +64,4 @@ print(
     f"Valor total sem descontos: R${valor_total}\n"
     f"Valor total dos descontos: R${total_desconto:.2f}\n"
     f"Valor final da compra: R${valor_final:.2f}\n"
-)
+    )
