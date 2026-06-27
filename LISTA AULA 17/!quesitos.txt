@@ -9,3 +9,5 @@ em consideração APENAS as características do índice que te
 permite acesso aos valores exemplo: se índice é par (i%2==0), se
 índice é ímpar (i%2!=0) em qual posição ocorre o maior elemento,
 etc.  #A PARTIR DA QUESTÃO 8
+
+A lista encerra na questão 10, as questões 11, 12 e 13 são adicionais.

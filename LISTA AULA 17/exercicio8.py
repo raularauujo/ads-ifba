@@ -5,11 +5,15 @@ elemento e em qual posição do vetor ele ocorre.
 """
 
 vetor = []
-num_maior = -1
-inteiro = 0
 
 for i in range(10):
     inteiro = int(input('Número inteiro: '))
     vetor.append(inteiro)
+num_maior = 0
+for i in range(len(vetor)):
+    if vetor[i] > vetor[num_maior]:
+        num_maior = i
 
-print(vetor)
+print(f'\nLista de números inteiros: \n{vetor}'
+      f'\nMaior inteiro dentro da lista: \n{max(vetor)}'
+      f'\nPosição na lista do maior inteiro: \n{num_maior+1}')
