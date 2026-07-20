@@ -25,9 +25,8 @@ while continuar == 's':
     continuar = input('\nDeseja cadastrar um novo produto?(s/n) \n')
 
 for i in range (0, len(estoque), 2):
-    if i % 2 == 0:
-        produto = estoque[i]
-        qtd = estoque[i+1]
+    produto = estoque[i]
+    qtd = estoque[i+1]
     print(f'PRODUTO: {produto} | QTD: {qtd}')
 
 print(f"Produtos com menos de 10 unidades: {menos_10}")
