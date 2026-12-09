@@ -1,0 +1,269 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_RECEITAS 20 //constantes que fixam os limites do programa
+#define TAM_NOME 60
+#define TAM_ING 400
+#define TAM_PREP 500
+
+typedef struct { // Struct da lista de receita com id nome preço e ingredientes
+    int id;
+    char nome[TAM_NOME];
+    float preco;
+    char ingredientes[TAM_ING];
+    char preparo[TAM_PREP];
+    int ativo; // 1 para receita ativa e 0 para receita deletada
+} Receita;
+
+void limparBuffer(void) { //serve para consumir letras que sobram no teclado para evitar que o proximo scan do texto seja pulado
+                         //faz isso lendo cada caractere lido e descartando até encontrar o \n e consumindo ele do buffer de memoria
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
+
+void removerEnter(char texto[]) { //como o programa utiliza a função fgets que gera quebras de linha, essa funçao
+                                 //serve para remover as quebras de linha após um fgets, trocando o \n por \0
+    size_t len = strlen(texto);
+    if (len > 0 && texto[len - 1] == '\n') {
+        texto[len - 1] = '\0';
+    }
+}
+
+int realizarLogin(void) { //funcao experimental para realizar login, até 3 tentativas com while lendo usuario e senha com fgets
+                         //o fgets lê uma linha inteira de texto respeitando espaços e limites do vetor, diferente do scanf
+    char usuario[30];
+    char senha[30];
+    int tentativas = 3;
+
+    while (tentativas > 0) {
+        printf("\n=== LOGIN CAFETERIA ===\n");
+        printf("Usuario: ");
+        fgets(usuario, sizeof(usuario), stdin); //Ao utilizar o fgets, é interessante colocar stdin nos argumentos para que o programa
+        removerEnter(usuario);                 //Entenda que a entrada padrão é o teclado, o fgets é mais genérico e não possui essa regra por padrão
+
+        printf("Senha: ");
+        fgets(senha, sizeof(senha), stdin);
+        removerEnter(senha);
+
+        if (strcmp(usuario, "admin") == 0 && strcmp(senha, "1234") == 0) { //strcmp é utilizado para comparar o conteúdo das letras, não utilizamos
+            printf("\nLogin realizado com sucesso!\n");                   //"==" pois o mesmo compararia endereços de memória, podendo causar erros.
+            return 1;
+        }
+
+        tentativas--;
+        printf("Usuario ou senha invalidos. Tentativas restantes: %d\n", tentativas);
+    }
+
+    printf("\nNumero maximo de tentativas esgotado.\n");
+    return 0;
+}
+
+void cadastrarReceita(Receita receitas[], int *total, int *proximoId) { //*total e *proximoId para receber endereços de memória, permitindo alterar as quantidades
+    if (*total >= MAX_RECEITAS) {                                      //totais de receitas diretamente na main
+    
+        printf("\nLimite maximo de receitas (%d) atingido!\n", MAX_RECEITAS); //verifica se atingiu ou passou a constante de MAX_RECEITAS.
+        return;                                                              //em caso positivo vai avisar e executar o return para encerrar a função
+    }
+
+    Receita nova;
+    nova.id = (*proximoId)++; //pega o valor atual apontado por *proximoId e atribui ao id da nova receita, somando 1 para a próxima receita ganhar o próximo número
+    nova.ativo = 1; 
+
+    printf("\n=== NOVA RECEITA (ID #%d) ===\n", nova.id);
+
+    printf("Nome: ");
+    fgets(nova.nome, TAM_NOME, stdin); 
+    removerEnter(nova.nome);
+
+    do {
+        printf("Preco (R$): ");
+        if (scanf("%f", &nova.preco) != 1 || nova.preco < 0) {  //O scanf vai receber o valor da receita, caso o valor recebido não seja numeral, ou for negativo,
+                                                               //vai retornar valor invalido, limpar o buffer de memória e definir o preço como -1, para garantir que
+                                                              //o laço do while se repita
+            printf("Valor invalido. Digite um numero maior ou igual a zero.\n");
+            limparBuffer();
+            nova.preco = -1;
+        }
+    } while (nova.preco < 0);
+    limparBuffer();
+
+    printf("Ingredientes: ");
+    fgets(nova.ingredientes, TAM_ING, stdin);
+    removerEnter(nova.ingredientes);
+
+    printf("Modo de preparo: ");
+    fgets(nova.preparo, TAM_PREP, stdin);
+    removerEnter(nova.preparo);
+
+    receitas[*total] = nova; //salva a receita na próxima posição livre do vetor e aumenta a contagem total em 1
+    (*total)++;
+
+    printf("\nReceita #%d cadastrada com sucesso!\n", nova.id);
+}
+
+int buscarIndicePorId(const Receita receitas[], int total, int idProcurado) { //essa função vai percorrer o vetor de receitas procurando uma receita ativa com o id informado
+    for (int i = 0; i < total; i++) {                                        //e devolver em qual posição do [i] do vetor ela está
+        if (receitas[i].ativo == 1 && receitas[i].id == idProcurado) {
+            return i;
+        }
+    }
+    return -1; //retorna -1 como sinal de "não encontrado" caso não exista o Id procurado.
+}
+
+void listarReceitas(const Receita receitas[], int total) {
+    int indices[MAX_RECEITAS]; //vetor auxiliar de numeros int para guardar posiçoes do vetor receitas que estiverem ativas
+    int qtdAtivas = 0;
+
+    for (int i = 0; i < total; i++) { //vai percorrer todas as posições preenchidas de "receitas", se a receita estiver ativa, guarda o indice i dentro de "indices"
+        if (receitas[i].ativo == 1) {//e aumenta qtdAtivas em 1
+            indices[qtdAtivas] = i; //receitas deletadas com o "ativo == 0" ficam de fora do vetor
+            qtdAtivas++;
+        }
+    }
+
+    for (int i = 0; i < qtdAtivas - 1; i++) {         //os dois "for" vão sorteando o maior id até o final da faixa ordenada
+        for (int j = 0; j < qtdAtivas - i - 1; j++) {
+            int idxA = indices[j]; //esses idxA e idxB pegam índices vizinhos para facilitar a leitura
+            int idxB = indices[j + 1];
+            if (receitas[idxA].id > receitas[idxB].id) { //vai comparar os IDs das receitas correspondentes com o idxA e idxB, se o da esquerda for maior que o da direita, não estão em ordem
+                int temp = indices[j];
+                indices[j] = indices[j + 1]; //caso estejam fora de ordem, a variavel temp vai trocar o indice[j] com o indice[j+1]
+                indices[j + 1] = temp;      //A ideia aqui é não mexer na ordem do vetor receitas, e sim ordenar o vetor auxiliar ''indices'' de acordo com o id de cada receita
+            }
+        }
+    }
+
+    printf("\n=== RECEITAS CADASTRADAS (ORDENADAS POR ID) ===\n");
+    if (qtdAtivas == 0) {
+        printf("Nenhuma receita ativa cadastrada.\n");
+        return;
+    }
+
+    for (int i = 0; i < qtdAtivas; i++) { //esse laço passa pelo vetor de receitas ativas por id e imprime
+        Receita r = receitas[indices[i]]; //cria a variavel r para que o printf fique mais curto e fácil de ler
+        printf("\nID: %d | %s | R$ %.2f\n", r.id, r.nome, r.preco);
+        printf("  Ingredientes: %s\n", r.ingredientes);
+        printf("  Preparo: %s\n", r.preparo);
+    }
+}
+
+void alterarReceita(Receita receitas[], int total) { //essa função vai pedir o id da receita para localizar a posição dela usando
+    int id;                                         //a função buscarIndicePorId e sobrescrever os dados da ficha pelos novos digitados
+    printf("\n=== ALTERAR RECEITA ===\n");
+    printf("Digite o ID da receita: ");
+    if (scanf("%d", &id) != 1) {
+        printf("ID invalido.\n");
+        limparBuffer();
+        return;
+    }
+    limparBuffer();
+
+    int pos = buscarIndicePorId(receitas, total, id); //localizando a receita utilizando a função
+    if (pos == -1) {
+        printf("Receita com ID %d nao encontrada.\n", id);
+        return;
+    }
+
+    printf("Editando receita #%d (%s):\n", receitas[pos].id, receitas[pos].nome);
+
+    printf("Novo nome: "); //atribuindo novo nome 
+    fgets(receitas[pos].nome, TAM_NOME, stdin);
+    removerEnter(receitas[pos].nome);
+
+    do {
+        printf("Novo preco (R$): "); //mesmo laço de inserir um valor válido para o preço
+        if (scanf("%f", &receitas[pos].preco) != 1 || receitas[pos].preco < 0) {
+            printf("Valor invalido. Digite um numero maior ou igual a zero.\n");
+            limparBuffer();
+            receitas[pos].preco = -1;
+        }
+    } while (receitas[pos].preco < 0);
+    limparBuffer();
+
+    printf("Novos ingredientes: ");
+    fgets(receitas[pos].ingredientes, TAM_ING, stdin);
+    removerEnter(receitas[pos].ingredientes);
+
+    printf("Novo modo de preparo: ");
+    fgets(receitas[pos].preparo, TAM_PREP, stdin);
+    removerEnter(receitas[pos].preparo);
+
+    printf("\nReceita #%d alterada com sucesso!\n", receitas[pos].id);
+}
+
+void deletarReceita(Receita receitas[], int total) { //função para deletar receitas, seguindo a mesma fórmula de busca
+    int id;
+    printf("\n--- DELETAR RECEITA ---\n");
+    printf("Digite o ID da receita para remover: ");
+    if (scanf("%d", &id) != 1) {
+        printf("ID invalido.\n");
+        limparBuffer();
+        return;
+    }
+    limparBuffer();
+
+    int pos = buscarIndicePorId(receitas, total, id);
+    if (pos == -1) {
+        printf("Receita com ID %d nao encontrada.\n", id);
+        return;
+    }
+
+    receitas[pos].ativo = 0; //a receita foi deletada pois a variável "ativo" dela foi de 1 para 0
+    printf("Receita #%d (%s) deletada com sucesso.\n", receitas[pos].id, receitas[pos].nome);
+}
+
+void exibirMenu(void) {
+    printf("\n================ CAFETERIA CRUD ================\n");
+    printf("1 - Cadastrar receita\n");
+    printf("2 - Listar receitas por ID\n");
+    printf("3 - Alterar receita\n");
+    printf("4 - Deletar receita\n");
+    printf("0 - Sair\n");
+    printf("Escolha uma opcao: ");
+}
+
+int main(void) {
+    Receita receitas[MAX_RECEITAS];
+    int totalReceitas = 0;
+    int proximoId = 1;
+    int opcao;
+
+    if (!realizarLogin()) {
+        return 0;
+    }
+
+    do {
+        exibirMenu();
+        if (scanf("%d", &opcao) != 1) {
+            printf("Entrada invalida. Digite um numero.\n");
+            limparBuffer();
+            opcao = -1;
+            continue;
+        }
+        limparBuffer();
+
+        switch (opcao) {
+            case 1:
+                cadastrarReceita(receitas, &totalReceitas, &proximoId);
+                break;
+            case 2:
+                listarReceitas(receitas, totalReceitas);
+                break;
+            case 3:
+                alterarReceita(receitas, totalReceitas);
+                break;
+            case 4:
+                deletarReceita(receitas, totalReceitas);
+                break;
+            case 0:
+                printf("\nSaindo do sistema. Ate mais!\n");
+                break;
+            default:
+                printf("Opcao nao existe. Tente novamente.\n");
+                break;
+        }
+    } while (opcao != 0);
+
+    return 0;
+}
